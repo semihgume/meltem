@@ -39,6 +39,7 @@ use tracing_subscriber::EnvFilter;
 use crate::fetch::{Client, Limits, Target};
 use crate::hops::HopsJson;
 use crate::lookup::{Lookup, Route, Upstream};
+use crate::out::{out, outln};
 use crate::proxy::{EngineSettings, Entry};
 use crate::tunnel::Tunnel;
 use crate::{ConfigSource, StaticHost, load_config};
@@ -1113,7 +1114,7 @@ pub fn diagnose(args: DiagnoseArgs) -> Result<()> {
         &asked,
     ))?;
     if args.target.json {
-        println!("{}", serde_json::to_string_pretty(&report)?);
+        outln!("{}", serde_json::to_string_pretty(&report)?);
     }
     Ok(())
 }
@@ -1472,14 +1473,14 @@ impl Text {
 
     pub fn line(&mut self, key: &str, value: String) {
         if self.live {
-            println!("{key:<9} {value}");
+            outln!("{key:<9} {value}");
         }
     }
 
     /// Text as it is.
     pub fn raw(&mut self, text: &str) {
         if self.live {
-            print!("{text}");
+            out!("{text}");
         }
     }
 }

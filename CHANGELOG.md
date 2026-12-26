@@ -3,6 +3,15 @@
 What later 1.x versions keep is written in [USAGE.md](USAGE.md#what-stays-the-same-in-1x).
 Changes to the defaults and to the JSON output are named here.
 
+## 1.0.1 (2026-12-26)
+
+- A command whose reader leaves early, as in `meltem config check | head`,
+  ends without a word and with status 141. It used to print a panic message.
+  Any other failure to write the output, such as a full disk, is an error
+  with status 1.
+- There is a ready-made binary for x86-64 on the
+  [releases page](https://github.com/semihgume/meltem/releases).
+
 ## 1.0.0 (2026-12-26)
 
 The first release.

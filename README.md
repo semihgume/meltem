@@ -45,13 +45,27 @@ The socket-level techniques come from the ideas of
 
 ## Install
 
-You need Linux, Rust 1.100 or later (with rustup, `rust-toolchain.toml` picks
+The rest of this page assumes that `~/.local/bin` is in your `PATH`.
+
+### Ready-made binary
+
+The [releases page](https://github.com/semihgume/meltem/releases) has one for
+x86-64 Linux with glibc 2.34 or later (`ldd --version` tells yours). Download
+the archive and `SHA256SUMS` into one directory, then:
+
+    sha256sum -c SHA256SUMS
+    tar -xzf meltem-*-x86_64-linux.tar.gz
+    install -Dm755 meltem-*-x86_64-linux/meltem ~/.local/bin/meltem
+
+### From source
+
+You need git, Rust 1.100 or later (with rustup, `rust-toolchain.toml` picks
 the version) and a C compiler.
 
+    git clone https://github.com/semihgume/meltem
+    cd meltem
     cargo build --release
     install -Dm755 target/release/meltem ~/.local/bin/meltem
-
-The rest of this page assumes that `~/.local/bin` is in your `PATH`.
 
 ## First steps
 

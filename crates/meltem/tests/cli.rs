@@ -1206,6 +1206,47 @@ fn config_check_fails_on_an_invalid_file() {
     assert!(err.contains("missing"), "{err}");
 }
 
+/// `meltem ... | head`: the reader closes its end before the text is written.
+#[test]
+fn a_reader_that_leaves_early_ends_the_command_without_a_word() {
+    let config = write_file(&test_dir("reader-gone"), "config.toml", "schema = 1\n");
+    for args in [
+        &["config", "check", config.to_str().unwrap()][..],
+        &["plan", "--strategy", "disorder@host+1", SAMPLE_HELLO],
+        &["selftest"],
+        &["selftest", "--json"],
+    ] {
+        let (reader, writer) = std::io::pipe().unwrap();
+        drop(reader);
+        let out = meltem(&empty_xdg())
+            .args(args)
+            .stdout(writer)
+            .output()
+            .unwrap();
+        assert_eq!(String::from_utf8_lossy(&out.stderr), "", "{args:?}");
+        assert_eq!(out.status.code(), Some(141), "{args:?}");
+    }
+}
+
+#[test]
+fn a_failed_write_to_standard_output_is_an_error() {
+    let full = std::fs::File::options()
+        .write(true)
+        .open("/dev/full")
+        .unwrap();
+    let out = meltem(&empty_xdg())
+        .arg("selftest")
+        .stdout(full)
+        .output()
+        .unwrap();
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        err.starts_with("Error: cannot write to standard output: "),
+        "{err}"
+    );
+    assert_eq!(out.status.code(), Some(1));
+}
+
 #[test]
 fn selftest_prints_every_check() {
     let out = run_to_end(&["selftest"]);

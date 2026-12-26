@@ -22,6 +22,8 @@ use tokio::net::{UnixListener, UnixStream};
 use tokio::time::timeout;
 use tracing::debug;
 
+use crate::out::{out, outln};
+
 /// The longest request line.
 const MAX_REQUEST: u64 = 64;
 /// The longest answer read: 100 000 cache entries are about 20 MB.
@@ -218,9 +220,9 @@ pub fn ctl(args: &CtlArgs) -> Result<()> {
         bail!("the running meltem refused: {e}");
     }
     if args.json {
-        println!("{answer:#}");
+        outln!("{answer:#}");
     } else {
-        print!("{}", text(args.request, &answer));
+        out!("{}", text(args.request, &answer));
     }
     Ok(())
 }

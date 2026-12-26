@@ -24,6 +24,7 @@ mod dot;
 mod fetch;
 mod hops;
 mod lookup;
+mod out;
 mod outcome;
 mod pool;
 mod probe;
@@ -49,6 +50,8 @@ use meltem_frontend::acl::{Cidr, DestAcl};
 use meltem_strategy::{Capability, Op, Plan, UdpFake, compile, fake_warnings, parse_short};
 use tracing::{debug, info, warn};
 use tracing_subscriber::EnvFilter;
+
+use crate::out::{out, outln};
 
 #[derive(Debug, Parser)]
 #[command(name = "meltem", version, about = "DPI circumvention proxy for Linux")]
@@ -1086,7 +1089,7 @@ fn selftest(args: &SelftestArgs) -> Result<()> {
         selftest::run_basic()
     };
     if args.json {
-        println!("{}", serde_json::to_string_pretty(&selftest_json(&report))?);
+        outln!("{}", serde_json::to_string_pretty(&selftest_json(&report))?);
         return selftest_result(&report);
     }
     for c in &report.checks {
@@ -1098,13 +1101,16 @@ fn selftest(args: &SelftestArgs) -> Result<()> {
             }
             _ => "",
         };
-        println!(
+        outln!(
             "{:<5} {:<4}  {}: {}{note}",
-            c.id, c.status, c.title, c.detail
+            c.id,
+            c.status,
+            c.title,
+            c.detail
         );
     }
     let caps: Vec<&str> = report.available().iter().map(|c| c.name()).collect();
-    println!(
+    outln!(
         "# capabilities: {} ({} ms)",
         caps.join(", "),
         report.elapsed.as_millis()
@@ -1152,10 +1158,10 @@ fn plan(args: PlanArgs) -> Result<()> {
         );
     }
     let input = read_input(&args.input)?;
-    println!("# strategy: {}", args.strategy.text);
-    println!("# input: {} ({} bytes)", args.input.display(), input.len());
+    outln!("# strategy: {}", args.strategy.text);
+    outln!("# input: {} ({} bytes)", args.input.display(), input.len());
     for w in fake_warnings(&args.strategy.ops) {
-        println!("# note: {w}");
+        outln!("# note: {w}");
     }
     print_plan(&args.strategy.ops, &input)
 }
@@ -1167,7 +1173,7 @@ fn read_input(path: &Path) -> Result<Vec<u8>> {
 fn print_plan(ops: &[Op], input: &[u8]) -> Result<()> {
     let plan = compile(ops, input);
     plan.validate().context("compiled plan is invalid (bug)")?;
-    print!("{}", plan.listing());
+    out!("{}", plan.listing());
     Ok(())
 }
 
@@ -1187,19 +1193,19 @@ fn check(args: CheckArgs) -> Result<()> {
         .map_err(|e| anyhow!(e))?;
 
     for w in &warnings {
-        println!("warning: {w}");
+        outln!("warning: {w}");
     }
-    println!(
+    outln!(
         "# {}: ok (schema {})",
         path.display(),
         meltem_config::SCHEMA
     );
-    print!("{}", summary(&config));
+    out!("{}", summary(&config));
     if let Some(hello) = hello {
         let tcp = |s: &&meltem_config::Strategy| udp_fake(&s.ops).is_none();
         for s in config.strategies.iter().filter(tcp) {
-            println!();
-            println!("# plan of strategy {} ({} bytes in)", s.name, hello.len());
+            outln!();
+            outln!("# plan of strategy {} ({} bytes in)", s.name, hello.len());
             print_plan(&s.ops, &hello)?;
         }
     }

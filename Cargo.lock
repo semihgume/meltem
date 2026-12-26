@@ -358,7 +358,7 @@ dependencies = [
 
 [[package]]
 name = "meltem"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -382,7 +382,7 @@ dependencies = [
 
 [[package]]
 name = "meltem-config"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "meltem-frontend",
  "meltem-strategy",
@@ -394,11 +394,11 @@ dependencies = [
 
 [[package]]
 name = "meltem-dns"
-version = "1.0.0"
+version = "1.0.1"
 
 [[package]]
 name = "meltem-engine"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "proptest",
  "serde",
@@ -407,7 +407,7 @@ dependencies = [
 
 [[package]]
 name = "meltem-exec-socket"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "libc",
  "meltem-strategy",
@@ -419,7 +419,7 @@ dependencies = [
 
 [[package]]
 name = "meltem-frontend"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "meltem-proto",
  "proptest",
@@ -429,7 +429,7 @@ dependencies = [
 
 [[package]]
 name = "meltem-proto"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "proptest",
  "ring",
@@ -437,7 +437,7 @@ dependencies = [
 
 [[package]]
 name = "meltem-strategy"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "meltem-proto",
  "proptest",

@@ -21,6 +21,7 @@ use crate::diagnose::{
     Dns, DnsServer, Setup, TargetArgs, Tcp, Text, fetch_text, ms, proto_name, runtime,
 };
 use crate::distance;
+use crate::out::outln;
 
 #[derive(Debug, Args)]
 pub struct SearchArgs {
@@ -98,11 +99,9 @@ pub fn search(args: SearchArgs) -> Result<()> {
     let asked = setup.dns_server(&args.target, &config, &selftest)?;
     let report = runtime()?.block_on(run(&mut setup, &args, &asked))?;
     if args.target.json {
-        println!("{}", serde_json::to_string_pretty(&report)?);
+        outln!("{}", serde_json::to_string_pretty(&report)?);
     }
     if report.winner.is_none() {
-        use std::io::Write as _;
-        let _ = std::io::stdout().flush();
         std::process::exit(1);
     }
     Ok(())
