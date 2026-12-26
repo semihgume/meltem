@@ -1,0 +1,12 @@
+# strategy: tlsrec@host+1,fake@endhost
+# input: curl-8.24-openssl-4.1.1-x25519.bin
+data            372
+applied         0
+set_ttl         8
+send_fake       0..354
+wait_sent
+restore
+send            354..372
+fake_random     334..335 letters
+fake_random     340..346 letters
+fake_random     347..354 letters

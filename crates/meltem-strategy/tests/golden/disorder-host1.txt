@@ -1,0 +1,8 @@
+# strategy: disorder@host+1
+# input: curl-8.24-openssl-4.1.1-default.bin
+data            1607
+set_ttl         1
+send            0..1575
+wait_sent
+restore
+send            1575..1607

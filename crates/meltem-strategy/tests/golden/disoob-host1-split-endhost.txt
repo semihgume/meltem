@@ -1,0 +1,10 @@
+# strategy: disoob@host+1;ttl=2;byte=0,split@endhost
+# input: curl-8.24-openssl-4.1.1-default.bin
+data            1607
+set_ttl         2
+send_oob        0..1575 +0
+wait_sent
+restore
+send            1575..1589
+wait_sent
+send            1589..1607

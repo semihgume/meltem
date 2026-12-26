@@ -1,0 +1,6 @@
+# Pinned stable toolchain (equal to the MSRV in Cargo.toml). Fuzzing uses
+# nightly explicitly: `cargo +nightly fuzz ...` inside fuzz/.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

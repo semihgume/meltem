@@ -1,0 +1,23 @@
+[package]
+name = "meltem-exec-socket"
+description = "Linux socket executor for meltem plans; the only crate with unsafe code"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+meltem-strategy.workspace = true
+libc.workspace = true
+# `all` for SO_ATTACH_FILTER in the self-test (ST9).
+socket2 = { workspace = true, features = ["all"] }
+thiserror.workspace = true
+tokio = { workspace = true, features = ["net", "time"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["net", "time", "rt", "macros", "io-util", "test-util", "rt-multi-thread"] }
+
+[lints]
+workspace = true

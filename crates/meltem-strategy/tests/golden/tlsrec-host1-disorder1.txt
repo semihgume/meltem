@@ -1,0 +1,9 @@
+# strategy: tlsrec@host+1,disorder@1
+# input: curl-8.24-openssl-4.1.1-default.bin
+data            1612
+applied         0
+set_ttl         1
+send            0..1
+wait_sent
+restore
+send            1..1612

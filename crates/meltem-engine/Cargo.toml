@@ -1,0 +1,19 @@
+[package]
+name = "meltem-engine"
+description = "The automatic strategy engine of meltem: per-connection fallback along a profile's chain and the result cache"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The persisted cache file (JSON); the engine still does no I/O.
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

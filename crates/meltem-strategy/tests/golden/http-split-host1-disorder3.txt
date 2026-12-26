@@ -1,0 +1,10 @@
+# strategy: split@host+1,disorder@3
+# input: text:GET / HTTP/1.1\r\nHost: blocked.example\r\n\r\n
+data            41
+set_ttl         1
+send            0..3
+wait_sent
+restore
+send            3..23
+wait_sent
+send            23..41

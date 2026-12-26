@@ -1,0 +1,6 @@
+# strategy: split@host+1
+# input: curl-8.24-openssl-4.1.1-x25519.bin
+data            367
+send            0..335
+wait_sent
+send            335..367

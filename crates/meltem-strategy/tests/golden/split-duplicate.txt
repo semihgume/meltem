@@ -1,0 +1,7 @@
+# strategy: split@host+1,disorder@1575
+# input: curl-8.24-openssl-4.1.1-default.bin
+data            1607
+skipped         1 DuplicateOffset(1575)
+send            0..1575
+wait_sent
+send            1575..1607

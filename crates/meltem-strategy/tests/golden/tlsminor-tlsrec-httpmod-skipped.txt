@@ -1,0 +1,7 @@
+# strategy: tlsminor;value=1,tlsrec@host+1,http-mod;header_case
+# input: curl-8.24-openssl-4.1.1-default.bin
+data            1612
+applied         0
+applied         1
+skipped         2 NotHttp
+send            0..1612

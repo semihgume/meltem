@@ -1,0 +1,7 @@
+# strategy: tlsrec@host+1,split@host+1
+# input: text:GET / HTTP/1.1\r\nUser-Agent: curl/8.24.0\r\nHost: www.example.com:8080\r\nAccept: */*\r\n\r\n
+data            84
+skipped         0 NotTls
+send            0..48
+wait_sent
+send            48..84

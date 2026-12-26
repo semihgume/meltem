@@ -1,0 +1,10 @@
+# strategy: split@sniext+1,disorder@midsld
+# input: curl-8.24-openssl-4.1.1-default.bin
+data            1607
+send            0..1566
+wait_sent
+set_ttl         1
+send            1566..1577
+wait_sent
+restore
+send            1577..1607

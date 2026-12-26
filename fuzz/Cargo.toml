@@ -1,0 +1,94 @@
+[package]
+name = "meltem-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+meltem-engine = { path = "../crates/meltem-engine" }
+meltem-proto = { path = "../crates/meltem-proto" }
+
+# A workspace of its own: the root workspace excludes fuzz/, and this crate
+# builds with nightly only.
+[workspace]
+
+[[bin]]
+name = "tls_client_hello"
+path = "fuzz_targets/tls_client_hello.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "socks5_greeting"
+path = "fuzz_targets/socks5_greeting.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "socks5_request"
+path = "fuzz_targets/socks5_request.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "socks5_reply"
+path = "fuzz_targets/socks5_reply.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "socks5_udp"
+path = "fuzz_targets/socks5_udp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "quic_initial"
+path = "fuzz_targets/quic_initial.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "http_request"
+path = "fuzz_targets/http_request.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "dns_response"
+path = "fuzz_targets/dns_response.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "dns_stream"
+path = "fuzz_targets/dns_stream.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "http_response"
+path = "fuzz_targets/http_response.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "http_block"
+path = "fuzz_targets/http_block.rs"
+test = false
+doc = false
+bench = false

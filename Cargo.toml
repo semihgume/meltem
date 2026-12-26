@@ -1,0 +1,56 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# A cargo-fuzz workspace of its own (nightly only).
+exclude = ["fuzz"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+# Not on crates.io.
+publish = false
+
+[workspace.dependencies]
+meltem-proto = { path = "crates/meltem-proto" }
+meltem-strategy = { path = "crates/meltem-strategy" }
+meltem-exec-socket = { path = "crates/meltem-exec-socket" }
+meltem-frontend = { path = "crates/meltem-frontend" }
+meltem-config = { path = "crates/meltem-config" }
+meltem-engine = { path = "crates/meltem-engine" }
+meltem-dns = { path = "crates/meltem-dns" }
+
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+libc = "0.2.191"
+proptest = "1"
+# The keys of QUIC Initial packets (HKDF, AES-GCM, header protection).
+ring = { version = "0.17", default-features = false }
+# TLS client of `meltem diagnose` and `meltem search`, and of DNS over HTTPS
+# and over TLS; ring is the crypto provider.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-native-certs = "0.8"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1"
+# match.sni_regex. Linear time whatever the pattern; names are ASCII, so no
+# Unicode tables.
+regex = { version = "1", default-features = false, features = ["std", "perf"] }
+socket2 = "0.6"
+thiserror = "2"
+toml = "1.2.3"
+tokio = { version = "1.54", default-features = false }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "ansi", "json"] }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+undocumented_unsafe_blocks = "deny"
+todo = "warn"
+
+[profile.release]
+debug = "line-tables-only"

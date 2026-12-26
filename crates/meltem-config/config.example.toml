@@ -1,0 +1,317 @@
+# meltem configuration, schema 1. Every key below is shown with its default
+# value; delete what you do not need. Unknown keys are errors.
+
+# Required; by convention the first line of the file.
+schema = 1
+
+[listen]
+# Addresses to listen on. Only loopback addresses are accepted: there is no
+# client authentication yet.
+addrs = ["127.0.0.1:1080", "[::1]:1080"]
+# Protocols spoken on the listeners: "socks5" and "http-connect" (HTTP
+# CONNECT only, no plain HTTP proxy). Both share each address; the first
+# byte a client sends tells them apart.
+protocols = ["socks5", "http-connect"]
+
+[acl]
+# Refuse destinations in loopback, private and other special ranges.
+deny_private = true
+# Networks allowed even though deny_private would refuse them, for example
+# a test network: allow = ["10.0.2.0/24"]
+allow = []
+
+[limits]
+# Maximum number of simultaneous client connections (1 to 1048576).
+max_connections = 512
+# Maximum simultaneous connections from one client address. Off by default:
+# every client of a loopback-only proxy has the same address, so a value here
+# limits the whole proxy. Example: max_per_source = 128
+# Time a client has to finish the SOCKS5 or HTTP CONNECT handshake.
+# Durations are a number and a unit: ms, s, m or h.
+handshake_timeout = "10s"
+# Time allowed to connect to the destination.
+connect_timeout = "5s"
+# A relayed connection with nothing sent either way for this long is closed
+# (10s to 24h).
+idle_timeout = "5m"
+
+[udp]
+# Relay UDP for SOCKS5 clients that ask for it (UDP ASSOCIATE). Off by
+# default. Browsers do not use it; some other programs do. The datagrams go
+# out as they are, or after a udp-fake (below). Every datagram's destination
+# is held to [acl], only a destination the client sent to can answer, and
+# what a profile sends through an upstream is dropped, never sent directly.
+enable = false
+# Relays open at once (1 to 4096). Each also counts as a connection.
+max_associations = 64
+# A relay with nothing sent either way for this long is closed, and a
+# destination not sent to for this long can no longer answer (10s to 24h).
+idle_timeout = "5m"
+
+[log]
+# error, warn, info, debug or trace.
+level = "info"
+# "text", or "json" for one JSON object per line.
+format = "text"
+# How destination names and addresses appear in the result line and the
+# outcome log: false (<redacted>), true (as they are) or "hash" (a keyed
+# hash whose key is new on every start and never written, so one run's
+# records of a target can be linked). They are always logged at debug
+# level.
+log_hostnames = false
+# A JSON line per connection: false, true (outcomes.jsonl in
+# $XDG_STATE_HOME/meltem/, else ~/.local/state/meltem/) or a file path
+# (relative to this file's directory). The file is private (0600) and is
+# moved to <name>.1 at 16 MiB; one old file is kept.
+outcome_log = false
+
+[engine]
+# How long the client's first data (a TLS ClientHello or an HTTP request
+# head) is waited for and buffered (50ms to 10s).
+first_data_wait = "200ms"
+# The most bytes of first data buffered: 517 to 16389 (one TLS record).
+first_data_max = 16389
+# How long an attempt waits for the server's first bytes before it counts
+# as silently dropped (1s to 1m, shorter than attempt_budget.total).
+no_response_timeout = "4s"
+# Attempts per connection (1 to 10), and the time they may take together
+# (2s to 1m). After a reset one attempt may go to plain sending, to tell a
+# block from a server that breaks on the trick: with fewer than 3 attempts
+# the later strategies of a chain may never be tried.
+attempt_budget = { attempts = 3, total = "8s" }
+# The in-memory result cache: targets held (1 to 1048576) and how long a
+# strategy that worked, a failure, and a working plain connection are
+# remembered (each 10s to 168h). ttl_tunnel is how long a target that was
+# handed to an upstream (a profile's on_unsolvable) keeps going there.
+# persist = true keeps the strategies that worked and those targets across
+# restarts, in cache.v1.json in $XDG_STATE_HOME/meltem/ (else
+# ~/.local/state/meltem/); cache_file below does so in a file of your
+# choice. Without either nothing is written.
+cache = { max_entries = 10000, ttl_ok = "6h", ttl_fail = "30m", ttl_plain_ok = "15m", ttl_tunnel = "6h", persist = false }
+# HTTP methods whose request the engine may send again with another
+# strategy: some of GET, HEAD and OPTIONS, or none ([]). TLS ClientHellos
+# are always replayed.
+replay_http_methods = ["GET", "HEAD", "OPTIONS"]
+# Signs of a censor's block page for plain HTTP (port 80 style requests;
+# inside TLS a censor cannot answer for the server). A 3xx answer whose
+# Location names one of block_hosts (or a name below one; IP addresses too)
+# counts as blocked, and so does an answer with one of block_marks in its
+# first 4 KB (status line, headers and body); the engine then tries a
+# heavier strategy. With either list set, the first answer of a plain HTTP
+# attempt is held until the end of its header block (and, with marks, up
+# to 4 KB or a short pause of the server) before the client gets it. At
+# most 1024 hosts and 32 marks of up to 256 bytes; none by default.
+block_hosts = []
+block_marks = []
+# The least time between two plain attempts (no trick) to one server
+# address and port (1s to 1h, or "0s" for no limit). A plain attempt may
+# trigger a censor that then blocks the address and port for minutes; within
+# the interval the engine tries a heavier strategy instead.
+plain_interval = "10s"
+# A file for what cache.persist keeps, instead of the one in the state
+# directory: a path, relative to this file's directory; ~ is not expanded
+# and is refused. It
+# holds site names in the clear, with each strategy's expiry and counts;
+# it is private (0600) and written at most once a minute and on shutdown.
+# Not set by default: nothing is written.
+# cache_file = "cache.v1.json"
+
+# A strategy is a named list of operations applied to the start of a
+# connection. "at" is a position such as "1", "-1", "host+1" or "midsld-2".
+# Segment operations: split, disorder (ttl 1 to 255, default 1), oob and
+# disoob (byte 0 to 255, default 0x61; at most one of them per strategy).
+# split and disorder take repeat and step: repeat = 3, step = 5 at "host+1" means
+# host+1, host+6 and host+11.
+# Payload operations: tlsrec (at), tlsminor (value 0 to 255) and http-mod
+# (header_case, domain_case, remove_space: true or false).
+#
+# fake (at; no repeat) sends other bytes in place of the part that ends at
+# "at", with a low TTL, and lets the kernel's retransmission carry the real
+# ones:
+#   { op = "fake", at = "endhost", ttl = 3, sni = "www.example.org" }
+# ttl (1 to 255, default 8) must be high enough to pass the DPI box and too
+# low to reach the server: a fake that reaches the server breaks the
+# connection. ttl = "auto" measures the hop distance to each server in the
+# background, at the first use, and stays below it. md5sig = true instead
+# (or besides) signs the fake segment with a TCP MD5 signature the server
+# has no key for: a Linux server drops it, so without a ttl it is sent with
+# the normal one and nothing has to be chosen; a server or a balancer in
+# front of it that ignores the signature takes the fake, and the connection
+# breaks:
+#   { op = "fake", at = "endhost", md5sig = true }
+# payload is "auto" (default: the real first message with
+# another host name of the same length: sni, or random letters without it),
+# "random" or "file:PATH" (a file of 1 to 65535 bytes; a relative path is
+# taken from this file's directory; offset = N begins with its byte N). tls_mod = "rand" (default "orig") also
+# replaces the client random and the session id of an "auto" payload. With
+# a fake strategy in the file, the first meltem run on a kernel takes about
+# 200 ms longer to start: it checks that the trick works, keeps the result
+# in the state directory, and leaves the strategy out with a warning if it
+# does not.
+#
+# udp-fake (no "at") is for the datagrams of the [udp] relay, and alone in
+# its strategy: count datagrams (1 to 10, default 1) with a low ttl (1 to
+# 255, default 8; no "auto") go out before the first one to a server, and
+# again after 15 seconds without one. payload is "zero64" (default: 64 zero
+# bytes) or "file:PATH" (1 to 1452 bytes):
+#   { op = "udp-fake", count = 2, ttl = 5 }
+# A profile whose chain is such a strategy takes only datagrams, no TCP
+# connection; its match.proto is "quic" or "udp" (any datagram), and it has
+# exactly one strategy.
+[[strategy]]
+name = "tlsrec-disorder"
+ops = [
+  { op = "tlsrec", at = "host+1" },
+  { op = "disorder", at = "1", ttl = 1 },
+]
+
+# For plain HTTP: mix the case of the Host header and split after the
+# first byte of the name.
+[[strategy]]
+name = "http-mix"
+ops = [
+  { op = "http-mod", header_case = true, domain_case = true },
+  { op = "split", at = "host+1" },
+]
+
+# A strategy with no operations leaves traffic untouched.
+[[strategy]]
+name = "plain"
+ops = []
+
+# A profile gives the connections it matches a chain of strategies, lightest
+# first. Profiles are tried in file order; without "match" a profile matches
+# every connection. For TLS and HTTP GET, HEAD and OPTIONS requests the
+# engine tries another strategy of the chain when one fails; other
+# connections use the strategy that last worked for their target, or the
+# first. A chain longer than engine.attempt_budget.attempts is never walked
+# to its end in one connection (config check warns). A chain may start with
+# the "plain" strategy, so that open sites get no trick; but where a censor
+# resets blocked connections, sending the same first data again with a
+# trick can fail (seen on one network: the censor remembered the
+# ClientHello it had blocked), and a chain without a plain entry avoids
+# that.
+#
+# "match" fields (all given fields must match; one entry of a field is
+# enough):
+#   ports    = [80, 443]
+#   proto    = "tls"                     # or "http", or ["tls", "http"]
+#   hostlist = "lists/blocked.txt"       # or ["example.com", "*.example.net"]
+#   sni_regex = '^cdn-[0-9]+[.]'         # in single quotes: no escapes
+#   ipset    = "lists/nets.txt"          # or ["192.0.2.0/24", "2001:db8::/32"]
+# A hostlist entry covers the name and every name below it ("example.com"
+# also matches "www.example.com"); a "*." entry only the names below it. It
+# is compared with the name in the TLS SNI or the HTTP Host header, else the
+# name the client asked the proxy for. sni_regex looks for a regular
+# expression (without look-around or back-references; case does not matter)
+# anywhere in that same name. An ipset is compared with the server
+# address. List files hold one entry per line ("#" starts a comment line);
+# relative paths are taken from this file's directory.
+#
+# Two options for the profile's connections to the server, not set by
+# default (the system's values apply):
+#   default_ttl = 64              # IP TTL or hop limit, 1 to 255, once the
+#                                 # profile is chosen: not of the SYN
+#   tcp_user_timeout = "30s"      # give up on unacknowledged data after
+#                                 # this long (5s to 1h)
+[[profile]]
+name = "http"
+match = { ports = [80] }
+chain = ["http-mix"]
+
+[[profile]]
+name = "https"
+match = { ports = [443] }
+chain = ["tlsrec-disorder"]
+
+# A SOCKS5 proxy that connections can be sent through, for example the
+# local port of a tunnel client. "proto" is "socks5" (the default and the
+# only one). The destination name is passed on as a name, so the upstream
+# resolves it. With auth, the password is read from the environment variable
+# named in pass_env when meltem starts; it cannot be written in this file.
+# An upstream must not be one of meltem's own listen addresses.
+# [[upstream]]
+# name = "tunnel"
+# addr = "127.0.0.1:2080"
+# auth = { user = "me", pass_env = "MELTEM_TUNNEL_PASS" }
+#
+# A profile with "upstream" instead of a chain sends every connection it
+# matches through that upstream, with no trick. A list, as in
+# upstream = ["tunnel", "spare"], is asked in order: one that cannot be
+# reached, or that failed for three targets in a row, is asked last for 30 s,
+# longer if it keeps failing (up to 5 minutes). A connection never falls back to the direct path.
+# The profile is chosen before the connection is made, by what the client
+# asked for (port, and name or address), not by the SNI: match.proto is an
+# error in it, and its hostlist does not take a client that asks for an
+# address:
+# [[profile]]
+# name = "always-tunnel"
+# match = { hostlist = ["far.example"] }
+# upstream = "tunnel"
+#
+# A profile with a chain and "on_unsolvable" (a name or a list, too) hands a
+# target over only when the engine classes it as one no strategy can help
+# (an address that does not answer while others do, for two names or for one
+# name over at least a minute; a volume freeze; or the whole chain failing
+# with a censor's sign on at least two ports), and keeps it there for
+# engine.cache.ttl_tunnel. The default is "fail". Put such profiles before the ones they should take precedence
+# over: profiles are tried in file order.
+# [[profile]]
+# name = "https-or-tunnel"
+# match = { ports = [443] }
+# chain = ["tlsrec-disorder"]
+# on_unsolvable = "tunnel"
+
+# DNS over HTTPS or DNS over TLS; not set by default, so names go to the
+# system resolver. There is no default server: give your own. With [dns]
+# set, a failed lookup is an error and the system resolver is not asked,
+# unless fallback says so. The
+# connection to the server goes through the profiles like any other TLS
+# connection, so a profile can match its name (config check warns when none
+# matches). Up to 4 upstreams of either kind with up to 4 bootstrap
+# addresses each. A lookup asks them in order (every address of the first
+# upstream, then the next upstream's) until one answers; one that fails is
+# asked last for 30 s, longer if it keeps failing (up to 5 minutes).
+# [dns]
+# # PEM files trusted besides the system roots for the servers' certificates
+# # (relative to this file's directory).
+# cacert = ["extra-roots.pem"]
+# # Look up and connect to IPv6 addresses too.
+# ipv6 = true
+# # How long a connect to one address of a name may stay unanswered before
+# # the next one is tried beside it (10ms to 2s).
+# happy_eyeballs_delay = "250ms"
+# # "none", or "system": ask the system resolver when no server below
+# # answers (an error such as SERVFAIL is an answer too). Its answers can be forged and it tells the network the name;
+# # an answer in bogus_ips (addresses or networks) counts as none.
+# fallback = "none"
+# # bogus_ips = ["192.0.2.1"]
+# # Answers are kept for their TTL within these limits, "no such name" and
+# # "no address" for negative_ttl; in memory. max_entries is 1 to 1000000,
+# # each time 1s to 168h.
+# cache = { max_entries = 4096, min_ttl = "1m", max_ttl = "24h", negative_ttl = "5m" }
+#
+# [[dns.upstream]]
+# name = "home"
+# # https://SERVER[:PORT]/PATH; SERVER is a name, never resolved: bootstrap
+# # gives its IP addresses, tried in order.
+# url = "https://dns.example/dns-query"
+# bootstrap = ["192.0.2.53", "2001:db8::53"]
+# proto = "doh"
+#
+# # Asked when no address of "home" answers.
+# [[dns.upstream]]
+# name = "backup"
+# url = "https://dns2.example/dns-query"
+# bootstrap = ["198.51.100.53"]
+#
+# # DNS over TLS: proto = "dot", the server's name in host, port 853 unless
+# # port says otherwise; no url. Port 853 is not in the https profile above,
+# # so these connections go plain (config check warns): add 853 to a
+# # profile's ports to give them its chain.
+# [[dns.upstream]]
+# name = "tls"
+# proto = "dot"
+# host = "dns3.example"
+# port = 853
+# bootstrap = ["203.0.113.53"]

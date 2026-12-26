@@ -1,0 +1,8 @@
+# strategy: split@0,split@2000,split@-1
+# input: curl-8.24-openssl-4.1.1-default.bin
+data            1607
+skipped         0 OutOfRange { offset: 0, len: 1607 }
+skipped         1 OutOfRange { offset: 2000, len: 1607 }
+send            0..1606
+wait_sent
+send            1606..1607

@@ -1,0 +1,5 @@
+HTTP/1.1 302 Found
+Location: http://user@www.block.example:8080/page?x#y
+Connection: close
+Content-Length: 0
+

@@ -1,0 +1,12 @@
+# ClientHello sample: first TLS record a client sent, as received by a test server.
+client = "curl 8.24.0"
+tls_library = "OpenSSL 4.1.1"
+command = "curl --cacert <test certificate> --connect-to blocked.example:443:127.0.0.1:PORT https://blocked.example/index.html"
+captured = "2026-12-16"
+method = "a test network, tcpdump at the server, TCP payload reassembled"
+length = 1607
+sha256 = "def42a43255a04323112bb4c93346050027f3140bf8e5dfee0a327e06d530e96"
+sni = "blocked.example"
+sni_host_offset = 1574
+sniext_offset = 1565
+notes = "single handshake record; stream offsets count the 5-byte record header"

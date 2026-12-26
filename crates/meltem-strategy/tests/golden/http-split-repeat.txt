@@ -1,0 +1,10 @@
+# strategy: split@host+1:3:4
+# input: text:GET / HTTP/1.1\r\nHost: blocked.example\r\n\r\n
+data            41
+send            0..23
+wait_sent
+send            23..27
+wait_sent
+send            27..31
+wait_sent
+send            31..41

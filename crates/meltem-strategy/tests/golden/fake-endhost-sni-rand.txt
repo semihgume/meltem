@@ -1,0 +1,10 @@
+# strategy: fake@endhost;sni=www.example.org;tls_mod=rand
+# input: curl-8.24-openssl-4.1.1-x25519.bin
+data            367
+set_ttl         8
+send_fake       0..349
+wait_sent
+restore
+send            349..367
+fake_random     11..43 bytes
+fake_random     44..76 bytes

@@ -1,0 +1,6 @@
+# strategy: oob@host+1
+# input: curl-8.24-openssl-4.1.1-default.bin
+data            1607
+send_oob        0..1575 +97
+wait_sent
+send            1575..1607

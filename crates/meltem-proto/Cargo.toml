@@ -1,0 +1,17 @@
+[package]
+name = "meltem-proto"
+description = "Pure, panic-free parsers for meltem: TLS ClientHello, HTTP request heads, position markers, SOCKS5 and DNS messages, QUIC Initial packets"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+ring.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

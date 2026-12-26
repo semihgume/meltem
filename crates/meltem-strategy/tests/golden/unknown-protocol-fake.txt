@@ -1,0 +1,9 @@
+# strategy: fake@3
+# input: text:hello there
+data            11
+set_ttl         8
+send_fake       0..3
+wait_sent
+restore
+send            3..11
+fake_random     0..3 bytes

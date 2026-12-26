@@ -1,0 +1,37 @@
+# A systemd user unit for `meltem run`. How to install it: README.md,
+# "Running it as a service".
+[Unit]
+Description=meltem, a local DPI circumvention proxy
+
+[Service]
+ExecStart=%h/.local/bin/meltem run
+ExecReload=/bin/kill -HUP $MAINPID
+# A wrong configuration or a taken port ends with 1, a wrong option with 2:
+# starting again does not help there.
+Restart=on-failure
+RestartPreventExitStatus=1 2
+
+# The state directory: outcome log, cache file, self-test results. Not
+# StateDirectory=: where ~/.config/meltem exists and the state directory does
+# not yet, systemd makes the second a symbolic link to the first.
+ExecStartPre=+/bin/mkdir -p -m 0700 %S/meltem
+ReadWritePaths=%S/meltem
+# The control socket. Kept at a stop: other instances have theirs in it.
+RuntimeDirectory=meltem
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+
+# All else is read-only. An engine.cache_file or log.outcome_log elsewhere
+# needs a ReadWritePaths= of its own.
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=default.target

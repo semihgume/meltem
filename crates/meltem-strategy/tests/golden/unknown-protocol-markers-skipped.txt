@@ -1,0 +1,9 @@
+# strategy: split@host+1,disorder@3
+# input: text:SSH-2.0-OpenSSH_9.9\r\n
+data            21
+skipped         0 NoMarkers
+set_ttl         1
+send            0..3
+wait_sent
+restore
+send            3..21

@@ -1,0 +1,13 @@
+[package]
+name = "meltem-dns"
+description = "The DNS decisions of meltem: the comparison of diagnose, the answer cache and the servers' health, data in, a verdict out"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

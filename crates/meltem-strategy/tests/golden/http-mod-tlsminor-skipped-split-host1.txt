@@ -1,0 +1,8 @@
+# strategy: http-mod;remove_space,tlsminor;value=1,split@host+1
+# input: text:GET / HTTP/1.1\r\nHost: blocked.example\r\n\r\n
+data            41
+applied         0
+skipped         1 NotTls
+send            0..22
+wait_sent
+send            22..41

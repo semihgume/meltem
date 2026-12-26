@@ -1,0 +1,6 @@
+# strategy: tlsrec@1,tlsrec@5
+# input: curl-8.24-openssl-4.1.1-x25519.bin
+data            367
+skipped         0 OutsideRecord(1)
+skipped         1 OutsideRecord(5)
+send            0..367

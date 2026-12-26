@@ -1,0 +1,11 @@
+# strategy: fake@host+1;payload=random;ttl=5,split@endhost
+# input: curl-8.24-openssl-4.1.1-x25519.bin
+data            367
+set_ttl         5
+send_fake       0..335
+wait_sent
+restore
+send            335..349
+wait_sent
+send            349..367
+fake_random     0..334 bytes

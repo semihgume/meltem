@@ -1,0 +1,10 @@
+# strategy: fake@endhost;md5sig
+# input: curl-8.24-openssl-4.1.1-x25519.bin
+data            367
+set_md5sig
+send_fake       0..349
+wait_sent
+restore
+send            349..367
+fake_random     334..341 letters
+fake_random     342..349 letters

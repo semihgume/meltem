@@ -1,0 +1,18 @@
+# Build output
+target/
+
+# Packet captures and logs may contain private traffic and addresses
+*.pcap
+*.pcapng
+*.log
+
+# Local configuration and secrets
+*.local.toml
+.env
+.env.*
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
